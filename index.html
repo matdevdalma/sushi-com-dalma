@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR"> <!-- aqui: idioma da página -->
+<head>
+  <meta charset="utf-8"> <!-- aqui: aceita acentos e ç -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- aqui: adapta ao celular -->
+  <title>Chef Dalma | Shokunin Sushiman Matheus Dalmacio</title>
+  <meta name="description" content="Sushi artesanal feito sob medida: pedidos, jantares em casa, festas e casamentos.">
+  <meta property="og:title" content="Chef Dalma | @chef.dalma">
+  <meta property="og:locale" content="pt_BR">
+
+  <!-- aqui: fontes japonesas do Google
+       Kaisei Decol = títulos | Zen Kaku Gothic New = texto | Yuji Syuku = kanji de pincel -->
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&family=Yuji+Syuku&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- aqui: aplica o tema salvo ANTES de desenhar a página (evita "piscar" a cor errada) -->
+  <script>
+    const temaSalvo = localStorage.getItem("tema");
+    const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.tema = temaSalvo || (sistemaEscuro ? "escuro" : "claro");
+    // aqui: se a página está aberta DENTRO da prévia de celular, marca isso (o CSS esconde o botão 📱 lá dentro)
+    if (window.top !== window.self) document.documentElement.dataset.previa = "";
+  </script>
+
+  <!-- aqui: "defer" = só roda depois que o HTML todo carregou -->
+  <script src="js/dados.js" defer></script>   <!-- 1º os dados -->
+  <script src="js/app.js" defer></script>     <!-- 2º monta preços, listas, FAQ -->
+  <script src="js/efeitos.js" defer></script> <!-- 3º animações e interações -->
+</head>
+<body>
+
+<!-- aqui: barra vermelha no topo que cresce conforme você rola a página -->
+<div class="progresso" id="progresso"></div>
+
+<!-- aqui: canvas = "tela de desenho" onde caem as pétalas de sakura -->
+<canvas id="petalas" aria-hidden="true"></canvas>
+
+<!-- ================= CABEÇALHO FIXO ================= -->
+<header class="topo" id="topo">
+  <div class="container topo__linha">
+    <a href="#top" class="logo">
+      <span class="hanko">ダルマ</span> <!-- aqui: "carimbo" japonês vermelho (hanko) com "Dalma" escrito em japonês -->
+      Chef Dalma
+    </a>
+    <nav class="menu" id="menu"> <!-- aqui: no celular abre pelo botão ☰ -->
+      <a href="#omakase">Omakase</a>
+      <a href="#jantar">Jantar</a>
+      <a href="#eventos">Festas</a>
+      <a href="#casamentos">Casamentos</a>
+      <a href="#ebook">E-book</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <div class="topo__acoes">
+      <!-- aqui: interruptor claro/escuro (☀ = claro, ☾ = escuro). A bolinha desliza para o lado ativo -->
+      <button class="tema-btn" id="tema-btn" role="switch" aria-label="Modo escuro" title="Trocar entre modo claro e escuro">
+        <span class="tema-btn__icone">☀</span>
+        <span class="tema-btn__trilho"><span class="tema-btn__bolinha"></span></span>
+        <span class="tema-btn__icone">☾</span>
+      </button>
+      <!-- aqui: modo celular — mostra o site dentro de um "celular" (só aparece no computador) -->
+      <button class="mobile-btn" id="mobile-btn" aria-pressed="false" aria-label="Modo celular" title="Ver como fica no celular">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>
+        </svg>
+      </button>
+      <button class="menu-btn" id="menu-btn" aria-label="Abrir menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO (primeira tela) ================= -->
+<section id="top" class="hero">
+  <div class="sol"></div> <!-- aqui: círculo vermelho, lembra a bandeira do Japão -->
+
+  <!-- aqui: dragão desenhado em SVG (vetor). currentColor = usa a cor do texto do tema -->
+  <svg class="dragao" id="dragao" viewBox="0 0 600 600" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <!-- corpo: o mesmo caminho 3 vezes com estilos diferentes -->
+      <path class="dragao__espinhos" transform="translate(-13 -11)" d="M470 95 C380 60 330 170 400 230 S520 350 420 420 S220 440 200 340 S120 220 60 300 S40 480 120 540" stroke-width="26" stroke-dasharray="5 11" stroke-linecap="butt"/>
+      <path class="dragao__corpo" pathLength="1" d="M470 95 C380 60 330 170 400 230 S520 350 420 420 S220 440 200 340 S120 220 60 300 S40 480 120 540" stroke-width="26"/>
+      <path class="dragao__escamas" d="M470 95 C380 60 330 170 400 230 S520 350 420 420 S220 440 200 340 S120 220 60 300 S40 480 120 540" stroke-width="16" stroke-dasharray="1.5 8" stroke-linecap="butt"/>
+      <!-- patas com 3 garras cada -->
+      <path class="dragao__detalhe" d="M410 205 L355 178 L340 160 M355 178 L332 180 M355 178 L346 200" stroke-width="7"/>
+      <path class="dragao__detalhe" d="M478 330 L532 312 L548 292 M532 312 L558 312 M532 312 L550 332" stroke-width="7"/>
+      <path class="dragao__detalhe" d="M212 395 L168 436 L146 432 M168 436 L158 458 M168 436 L184 458" stroke-width="7"/>
+      <path class="dragao__detalhe" d="M92 268 L122 222 L142 214 M122 222 L118 198 M122 222 L100 208" stroke-width="7"/>
+      <!-- rabo -->
+      <path class="dragao__detalhe" d="M120 540 L104 566 M120 540 L142 562 M120 540 L96 540" stroke-width="5"/>
+    </g>
+
+    <!-- ===== CABEÇA (cada parte é um grupo <g> para poder animar separado) ===== -->
+    <g class="dragao__cabeca">
+      <!-- crina: "chamas" atrás da cabeça, balançam devagar -->
+      <path class="dragao__crina" fill="currentColor"
+            d="M468 86 Q440 58 414 70 Q434 74 428 88 Q408 84 398 104 Q420 100 426 114 Q444 104 462 108 Z"/>
+      <!-- chifres em forma de galho (como de cervo) -->
+      <path class="dragao__chifres" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"
+            d="M476 62 Q468 34 446 20 M462 38 L448 44 M492 58 Q498 28 486 8 M495 32 L508 24"/>
+      <!-- língua vermelha (aparece quando a boca abre) -->
+      <path fill="var(--shu)" d="M478 98 Q512 100 546 90 Q520 106 486 108 Z"/>
+      <!-- maxilar de baixo: gira um pouco = boca abrindo -->
+      <g class="dragao__maxilar">
+        <path fill="currentColor" d="M466 98 Q504 102 548 90 L552 96 Q522 114 492 118 Q472 118 466 108 Z"/>
+        <path fill="var(--papel)" d="M512 104 l4 -7 l4 6 M528 100 l4 -7 l4 6"/> <!-- dentes de baixo -->
+      </g>
+      <!-- cabeça de cima: testa + focinho -->
+      <path fill="currentColor"
+            d="M456 72 C474 52 506 48 528 58 L562 64 Q578 68 574 80 L546 88 Q516 92 494 98 Q470 104 456 98 Z"/>
+      <path fill="var(--papel)" d="M520 89 l4 8 l4 -8 M536 86 l4 8 l4 -8"/> <!-- dentes de cima -->
+      <!-- espinhos da sobrancelha -->
+      <path fill="currentColor" d="M478 58 L468 40 L488 54 Z M494 54 L492 36 L504 52 Z"/>
+      <circle fill="var(--papel)" cx="565" cy="70" r="2.5"/> <!-- narina -->
+      <!-- olho: branco + pupila vermelha; o grupo "pisca" -->
+      <g class="dragao__olho">
+        <ellipse fill="var(--papel)" cx="508" cy="68" rx="8" ry="5"/>
+        <circle fill="var(--shu)" cx="510" cy="68" r="3"/>
+      </g>
+      <!-- bigodes longos que balançam -->
+      <path class="dragao__bigode" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+            d="M560 78 Q604 96 596 140 Q590 170 608 192"/>
+      <path class="dragao__bigode dragao__bigode--2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+            d="M552 86 Q580 122 562 160 Q552 182 566 204"/>
+    </g>
+    <circle class="dragao__perola" cx="585" cy="40" r="14"/> <!-- pérola: o dragão japonês sempre persegue uma -->
+  </svg>
+
+  <div class="container hero__grade">
+    <div class="hero__texto revelar">
+      <span class="etiqueta">Sushi autoral · 寿司</span>
+      <h1>Sushi <em>artesanal</em><br>do seu jeito: em casa, na festa ou no grande dia</h1>
+      <!-- aqui: CARTÃO DE PERFIL — o cartão inteiro é um link que desce até o "Sobre" -->
+      <a class="perfil brilho" href="#sobre">
+        <span class="perfil__foto"></span>
+        <span>
+          <b class="perfil__nome">Matheus Dalmacio <span>→</span></b>
+          <small class="perfil__titulo">Shokunin Sushiman · quem está por trás do balcão</small>
+        </span>
+      </a>
+      <p>Peças montadas na hora, com cuidado em cada detalhe, para jantares em família, festas da empresa, casamentos e qualquer motivo para celebrar.</p>
+      <ul class="checks">
+        <li>Vamos até você</li><li>Peixe fresco e selecionado</li>
+        <li>Cardápio pensado junto com você</li><li>Montagem e apresentação caprichadas</li>
+      </ul>
+      <div class="hero__botoes">
+        <a class="btn btn--linha" href="#omakase">Omakase</a>
+        <a class="btn btn--linha" href="#jantar">Jantar em Casa</a>
+        <a class="btn btn--linha" href="#eventos">Festas</a>
+        <a class="btn btn--linha" href="#casamentos">Casamentos</a>
+      </div>
+      <!-- aqui: CONTATO — 2 mini cards (o app.js coloca o ícone e o texto em cada um) -->
+      <div class="hero__contatos">
+        <a class="btn btn--linha" id="contato-zap" target="_blank" data-msg="Oi, Dalma! Quero fazer um pedido.">WhatsApp</a>
+        <a class="btn btn--linha" data-insta target="_blank" rel="noreferrer">Instagram</a>
+      </div>
+    </div>
+  </div>
+  <!-- aqui: kanji 龍 (ryū = dragão em japonês), embaixo do dragão -->
+  <div class="hero__kanji revelar" aria-hidden="true">龍<small>RYŪ · DRAGÃO</small></div>
+</section>
+
+<!-- ================= SERVIÇOS (com ABAS) =================
+     Os 4 cards de cima SÃO as abas: clicou em um, aparece o painel dele embaixo.
+     O efeitos.js cuida da troca (parte 11). -->
+<section id="servicos" class="secao secao--onda">
+  <div class="container">
+    <h2 class="titulo revelar">Como você quer o seu sushi?</h2>
+
+    <!-- role="tablist"/"tab" = avisa leitores de tela que isso funciona como abas -->
+    <div class="abas" role="tablist">
+      <!-- card 0: Omakase (o chef vai até a casa e prepara tudo na mesa do cliente) -->
+      <button class="aba brilho ativa" role="tab" aria-selected="true" data-aba="omakase">
+        <div class="foto"><img src="img/omakase-1.jpeg" alt=""></div>
+        <b>Omakase <small>お任せ</small></b><span>O chef na sua mesa, peça por peça.</span>
+      </button>
+      <button class="aba brilho" role="tab" aria-selected="false" data-aba="jantar">
+        <div class="foto"><img src="img/jantar-1.jpeg" alt=""></div>
+        <b>Jantar em Casa</b><span>Um restaurante japonês na sua sala.</span>
+      </button>
+      <button class="aba brilho" role="tab" aria-selected="false" data-aba="eventos">
+        <div class="foto"><img src="img/evento-1.jpeg" alt=""></div>
+        <b>Festas</b><span>Aniversários, encontros de amigos e eventos da empresa.</span>
+      </button>
+      <button class="aba brilho" role="tab" aria-selected="false" data-aba="casamentos">
+        <div class="foto"><img src="img/chef-1.png" alt=""></div>
+        <b>Casamentos</b><span>Mesa japonesa completa para a festa de vocês.</span>
+      </button>
+    </div>
+
+    <!-- ===== PAINEL: OMAKASE ===== -->
+    <!-- お任せ (omakase) = "deixo com você": o cliente confia e o chef escolhe cada peça -->
+    <div class="aba-painel" id="omakase" role="tabpanel">
+      <h3 class="painel__titulo">Omakase em casa: o balcão vai até você.</h3>
+      <p class="centro">Eu levo os peixes, as facas e o arroz, e monto tudo na sua mesa. Cada peça é preparada na hora, na frente dos convidados, e servida direto na mão. <b>Você só escolhe a data.</b></p>
+      <!-- aqui: 2 fotos lado a lado -->
+      <div class="fotos2">
+        <div class="foto"><img src="img/omakase-1.jpeg" alt="Chef montando as peças na mesa do cliente"></div>
+        <div class="foto"><img src="img/omakase-2.jpeg" alt="Peças de omakase servidas uma a uma"></div>
+      </div>
+      <!-- aqui: 4 passos numerados (o CSS faz os círculos) -->
+      <ol class="passos">
+        <li class="brilho"><b>A conversa</b><span>Falamos sobre gostos, restrições e quantas pessoas.</span></li>
+        <li class="brilho"><b>A chegada</b><span>Chego antes, organizo a bancada e preparo o arroz.</span></li>
+        <li class="brilho"><b>Na sua mesa</b><span>Corte e montagem ao vivo, uma peça de cada vez.</span></li>
+        <li class="brilho"><b>Só aproveitar</b><span>No final eu limpo tudo e deixo a cozinha em ordem.</span></li>
+      </ol>
+      <div class="omakase__rodape brilho">
+        <div><small>A partir de</small><strong id="omakase-preco">R$ 0,00</strong><small>por pessoa</small></div>
+        <a class="btn btn--cheio" target="_blank" data-msg="Oi, Dalma! Quero um Omakase em casa.">Quero um Omakase →</a>
+      </div>
+    </div>
+
+    <!-- ===== PAINEL: JANTAR ===== -->
+    <div class="aba-painel" id="jantar" role="tabpanel" hidden>
+      <h3 class="painel__titulo">Jantar Japonês em Casa</h3>
+      <p class="centro">Você recebe, a gente cozinha, monta e serve. É só sentar e aproveitar. <b>Grupos de 6 a 20 pessoas.</b></p>
+      <div class="jantar-grade">
+        <div class="duas">
+          <div class="quadro brilho"><h3>Entradas <span>前菜</span></h3> <!-- zensai = entradas em japonês -->
+            <ul id="lista-entradas"></ul> <!-- aqui: o app.js preenche -->
+          </div>
+          <div class="quadro brilho"><h3>Sushis <span>寿司</span></h3>
+            <ul id="lista-sushis"></ul>
+          </div>
+        </div>
+        <!-- aqui: SELETOR de pacote — arrasta a barrinha e tudo muda (app.js) -->
+        <div class="seletor brilho">
+          <div class="seletor__topo">
+            <span>Quantas pessoas vão sentar à mesa?</span>
+            <output id="jantar-num">6</output> <!-- output = mostra um resultado -->
+          </div>
+          <input type="range" id="jantar-range" min="0" value="0" aria-label="Número de pessoas">
+          <div class="seletor__marcas" id="jantar-marcas"></div> <!-- 6 · 8 · 10 ... -->
+          <div class="seletor__rodape">
+            <div><small>Valor do pacote</small><strong id="jantar-preco">R$ 0,00</strong></div>
+            <a class="btn btn--cheio" id="jantar-btn" target="_blank">Reservar →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAINEL: FESTAS ===== -->
+    <!-- hidden = começa escondido (o efeitos.js mostra quando clica na aba) -->
+    <div class="aba-painel" id="eventos" role="tabpanel" hidden>
+      <h3 class="painel__titulo">A festa que todo mundo vai comentar depois.</h3>
+      <!-- aqui: carrossel de fotos — arrasta para o lado ou usa as setas -->
+      <div class="carrossel">
+        <button class="carrossel__seta" data-dir="-1" aria-label="Fotos anteriores">←</button>
+        <div class="carrossel__trilho" id="fotos-eventos"></div>
+        <button class="carrossel__seta" data-dir="1" aria-label="Próximas fotos">→</button>
+      </div>
+      <!-- aqui: estilo "cardápio de restaurante" com pontinhos ligando as colunas -->
+      <h3 class="subtitulo">Pacotes fechados por quantidade de peças</h3>
+      <p class="centro">Cada pacote tem um número fixo de peças, já calculado para o tamanho da sua festa. É só escolher pela quantidade de convidados.</p>
+      <ol class="menu-precos" id="precos-eventos"></ol>
+    </div>
+
+    <!-- ===== PAINEL: CASAMENTOS ===== -->
+    <div class="aba-painel" id="casamentos" role="tabpanel" hidden>
+      <h3 class="painel__titulo">Sushi de festa para o dia mais especial.</h3>
+      <!-- aqui: carrossel com 4 fotos de casamento (o app.js coloca as fotos) -->
+      <div class="carrossel">
+        <button class="carrossel__seta" data-dir="-1" aria-label="Fotos anteriores">←</button>
+        <div class="carrossel__trilho" id="fotos-casamentos"></div>
+        <button class="carrossel__seta" data-dir="1" aria-label="Próximas fotos">→</button>
+      </div>
+      <p class="centro">Escolha sua plaquinha: cada uma é um pacote. 絵馬 (ema) são as placas de desejos dos templos japoneses.</p>
+      <!-- aqui: placas "ema" penduradas por um cordão vermelho -->
+      <div class="emas" id="precos-casamentos"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= E-BOOK ================= -->
+<section id="ebook" class="secao secao--invertida">
+  <div class="container ebook">
+    <!-- aqui: livro desenhado só com CSS (capa + lombada), gira um pouco no hover -->
+    <div class="livro revelar" aria-hidden="true">
+      <div class="livro__capa">
+        <span class="livro__kanji">寿司</span>
+        <span class="livro__titulo"><small>Série Sushi do Dalma · Vol. 1</small>Sushi em Casa</span>
+      </div>
+    </div>
+
+    <div class="revelar">
+      <span class="etiqueta">Série Sushi do Dalma · E-book</span>
+      <h2 class="titulo esq">Faça sushi em casa, sem complicação.</h2>
+      <p>Um guia digital para quem sempre quis enrolar o próprio sushi e não sabia por onde começar.</p>
+      <!-- aqui: os itens viraram "capítulos" numerados em kanji -->
+      <ol class="capitulos">
+        <li><span>01</span>Explicação fácil, do arroz ao corte</li>
+        <li><span>02</span>Truques de cozinha profissional</li>
+        <li><span>03</span>Leia no celular ou no computador</li>
+        <li><span>04</span>Recebe na hora, logo após pagar</li>
+      </ol>
+      <a class="btn btn--cheio grande" id="link-ebook" target="_blank" rel="noreferrer">BAIXAR O E-BOOK →</a>
+      <p class="mini">Pagamento seguro · Download imediato.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOBRE ================= -->
+<section id="sobre" class="secao">
+  <div class="container sobre">
+    <!-- aqui: foto redonda dentro de um "ensō" (círculo zen pintado a pincel, com uma abertura) -->
+    <div class="enso revelar">
+      <div class="foto foto--redonda"><img src="img/chef-portrait.jpeg" alt="Foto de Matheus Dalmacio"></div>
+    </div>
+    <div class="revelar">
+      <h2 class="titulo esq">Quem está por trás do balcão</h2>
+      <!-- aqui: texto em formato de "carta", com aspas grandes -->
+      <blockquote class="carta">
+        <p>Gosto de trabalhar no estilo omakase (お任せ), que quer dizer "deixo nas mãos do chef": você relaxa, e eu cuido de tudo.</p>
+        <p>Meu trabalho nasceu do gosto por cozinha japonesa e da vontade de levar isso para perto das pessoas.</p>
+        <p>Cada pedido é preparado com técnica, paciência e ingredientes escolhidos a dedo.</p>
+        <p>Do jantar a dois ao casamento com centenas de convidados, o cuidado é o mesmo.</p>
+        <footer class="assinatura">
+          — Matheus Dalmacio
+          <small>Shokunin Sushiman</small>
+          <a class="insta-card" data-insta target="_blank" rel="noreferrer"></a> <!-- o app.js coloca ícone + @ -->
+        </footer>
+      </blockquote>
+      <!-- aqui: data-ate = número final da contagem animada (efeitos.js), que aparece como "+10" -->
+      <div class="numeros">
+        <div><strong class="palavra">Diversas</strong>criações autorais</div>
+        <div><strong data-ate="5">0</strong>anos de experiência</div>
+        <div><strong class="palavra">Ao vivo</strong>preparo na sua frente</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="secao secao--onda secao--ultima"> <!-- última "página": divide a tela com o rodapé -->
+  <div class="container">
+    <h2 class="titulo revelar">Ficou com alguma dúvida?</h2>
+    <div id="faq" class="faq-grade"></div> <!-- aqui: cartões P (pergunta) / R (resposta) -->
+    <p class="centro faq-mais revelar">Não achou sua pergunta? <a target="_blank" data-msg="Oi, Dalma! Tenho uma dúvida:">Pergunte direto no WhatsApp →</a></p>
+  </div>
+</section>
+
+<!-- ================= RODAPÉ ================= -->
+<footer class="rodape">
+  <div class="rodape__kanji">ダルマ</div>
+  <b>Chef Dalma</b><br>
+  <small>SHOKUNIN SUSHIMAN · MATHEUS DALMACIO</small><br>
+  <!-- aqui: WhatsApp e @chef.dalma, no mesmo estilo de botãozinho -->
+  <div class="redes rodape__redes">
+    <a class="rede" id="whatsapp-texto" target="_blank" data-msg="Oi, Dalma!"></a>
+    <a class="rede" data-insta target="_blank" rel="noreferrer"></a>
+  </div>
+  <p>© 2026 Chef Dalma | Todos os direitos reservados.</p>
+</footer>
+
+<!-- aqui: prévia do modo celular (o site abre dentro do iframe com 390px de largura) -->
+<div class="previa-celular" id="previa-celular" hidden>
+  <div class="previa-celular__aparelho">
+    <iframe id="previa-iframe" title="Prévia do site no celular"></iframe>
+  </div>
+</div>
+
+<!-- aqui: botão flutuante do WhatsApp -->
+<a class="zap" target="_blank" aria-label="Fale no WhatsApp" data-msg="Oi, Dalma! Vim pelo site e queria um orçamento.">💬</a>
+
+</body>
+</html>

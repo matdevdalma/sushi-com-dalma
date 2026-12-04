@@ -1,0 +1,618 @@
+/* ============================================================
+   style.css — visual japonês, preto & branco, com tema claro/escuro
+   ============================================================ */
+
+/* ---------- CORES DOS TEMAS ----------
+   --papel = cor do fundo | --tinta = cor do texto
+   Trocando só essas duas, o site inteiro muda de tema. */
+:root,
+[data-tema="claro"] {
+  --papel: #ffffff;               /* fundo branco */
+  --tinta: #0a0a0a;               /* texto preto */
+  --suave: rgba(10, 10, 10, .62); /* texto secundário */
+  --linha: rgba(10, 10, 10, .14); /* bordas finas */
+}
+[data-tema="escuro"] {
+  --papel: #0a0a0a;               /* fundo preto */
+  --tinta: #f5f5f5;               /* texto branco */
+  --suave: rgba(245, 245, 245, .62);
+  --linha: rgba(245, 245, 245, .16);
+}
+/* seções "invertidas": sempre o contrário do tema (cria contraste) */
+[data-tema="claro"] .secao--invertida, [data-tema="claro"] .rodape {
+  --papel: #0a0a0a; --tinta: #f5f5f5; --suave: rgba(245,245,245,.62); --linha: rgba(245,245,245,.16);
+}
+[data-tema="escuro"] .secao--invertida, [data-tema="escuro"] .rodape {
+  --papel: #ffffff; --tinta: #0a0a0a; --suave: rgba(10,10,10,.62); --linha: rgba(10,10,10,.14);
+}
+
+:root {
+  --shu: #c8102e;   /* vermelho japonês (cor dos carimbos "hanko") — só em detalhes */
+  --titulo: "Kaisei Decol", serif;        /* títulos */
+  --pincel: "Yuji Syuku", serif;   /* kanji com cara de pincel */
+  --texto: "Zen Kaku Gothic New", sans-serif; /* texto corrido */
+  --raio: 18px;     /* arredondado dos cards */
+  --raio-p: 12px;   /* arredondado menor (fotos, caixinhas) */
+}
+
+/* ---------- RESET ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--texto); line-height: 1.7; overflow-x: hidden;
+  background: var(--papel); color: var(--tinta);
+  transition: background .4s, color .4s; /* troca de tema suave */
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+::selection { background: var(--shu); color: #fff; } /* cor ao selecionar texto */
+
+/* ---------- LAYOUT BASE ---------- */
+.container { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+.secao {
+  padding: 72px 0; position: relative; overflow: hidden;
+  background: var(--papel); color: var(--tinta); /* importante p/ as invertidas */
+}
+.centro { text-align: center; margin-bottom: 28px; color: var(--suave); }
+
+/* ondas japonesas (padrão "seigaiha") feitas só com CSS */
+.secao--onda::before {
+  content: ""; position: absolute; inset: 0; opacity: .06; pointer-events: none;
+  --o: radial-gradient(circle at 50% 100%,
+        var(--papel) 0 18%, var(--tinta) 18% 22%, var(--papel) 22% 38%, var(--tinta) 38% 42%,
+        var(--papel) 42% 58%, var(--tinta) 58% 62%, var(--papel) 62% 70%, transparent 70%);
+  background: var(--o) 0 0 / 60px 30px, var(--o) 30px 15px / 60px 30px; /* 2 camadas deslocadas */
+}
+
+/* ---------- TÍTULOS ---------- */
+.titulo {
+  font-family: var(--titulo); font-weight: 700; letter-spacing: -.01em;
+  font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.15;
+  text-align: center; margin-bottom: 26px;
+}
+.titulo.esq { text-align: left; }
+/* separador sutil: um tracinho vermelho em cima de cada título (no lugar do 01, 02...) */
+.titulo::before {
+  content: ""; display: block; width: 40px; height: 3px; margin: 0 auto 18px;
+  border-radius: 99px; background: var(--shu);
+}
+.titulo.esq::before { margin-left: 0; }
+.etiqueta {
+  display: inline-block; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase;
+  border-left: 3px solid var(--shu); padding-left: 10px; margin-bottom: 18px;
+}
+
+/* ---------- BOTÕES (formato pílula, minimalistas) ---------- */
+.btn {
+  display: inline-block; padding: 11px 22px; font-weight: 500; font-size: .88rem;
+  letter-spacing: .04em; text-align: center; transition: .25s; border: 1px solid var(--tinta);
+  border-radius: 99px; /* 99px = sempre bem redondo nas pontas */
+}
+.btn--cheio { background: var(--tinta); color: var(--papel); }      /* preenchido */
+.btn--cheio:hover { background: var(--shu); border-color: var(--shu); color: #fff; }
+.btn--linha { color: var(--tinta); }                                 /* só a borda */
+.btn--linha:hover { background: var(--tinta); color: var(--papel); }  /* inverte no hover */
+.btn.grande { padding: 15px 30px; }
+
+/* ---------- BARRA DE PROGRESSO + PÉTALAS ---------- */
+.progresso { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--shu); z-index: 100; }
+#petalas { position: fixed; inset: 0; pointer-events: none; z-index: 40; } /* não bloqueia cliques */
+
+/* árvore de sakura (desenhada pelo efeitos.js): fica atrás do conteúdo (.container tem z-index 1) */
+#sakura { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sakura__galhos { stroke: #969696; opacity: .3; }  /* cinza; opacity no grupo todo = sem "manchas" nas emendas */
+.sakura__flores { opacity: .6; }
+@media (max-width: 899px) { #sakura { opacity: .5; } } /* no celular, mais discreta */
+
+/* ---------- CABEÇALHO ---------- */
+.topo { position: fixed; inset: 0 0 auto 0; z-index: 50; padding: 16px 0; transition: .3s; }
+.topo.rolou { /* depois de rolar: fundo "vidro" + linha embaixo */
+  padding: 10px 0; border-bottom: 1px solid var(--linha);
+  background: color-mix(in srgb, var(--papel) 88%, transparent); backdrop-filter: blur(10px);
+}
+.topo__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 600; font-size: 1.15rem; }
+.hanko { /* carimbo vermelho */
+  background: var(--shu); color: #fff; font-family: var(--pincel); font-size: .8rem;
+  writing-mode: vertical-rl; padding: 6px 4px; line-height: 1.1;
+}
+.topo__acoes { display: flex; align-items: center; gap: 8px; }
+.menu-btn {
+  width: 38px; height: 38px; border: 1px solid var(--linha); display: grid; place-items: center;
+  font-size: 1.1rem; transition: .25s;
+}
+.menu-btn:hover { border-color: var(--tinta); }
+
+/* interruptor de tema: ☀ [trilho com bolinha] ☾ */
+.tema-btn {
+  display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px;
+  border: 1px solid var(--linha); font-size: .95rem; transition: border-color .25s;
+}
+.tema-btn:hover { border-color: var(--tinta); }
+.tema-btn__trilho { position: relative; width: 34px; height: 18px; border-radius: 99px; background: var(--linha); }
+.tema-btn__bolinha {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--tinta); transition: transform .3s;
+}
+[data-tema="escuro"] .tema-btn__bolinha { transform: translateX(16px); } /* escuro: bolinha vai pra direita */
+.tema-btn__icone { opacity: .3; transition: opacity .3s; }              /* ícone apagado = modo desligado */
+[data-tema="claro"] .tema-btn__icone:first-child,
+[data-tema="escuro"] .tema-btn__icone:last-child { opacity: 1; }        /* ícone aceso = modo atual */
+
+/* botão do modo celular (📱): só aparece no computador */
+.mobile-btn {
+  display: none; place-items: center; width: 38px; height: 38px;
+  border: 1px solid var(--linha); transition: .25s;
+}
+.mobile-btn:hover { border-color: var(--tinta); }
+.mobile-btn[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); } /* ligado = invertido */
+[data-previa] .mobile-btn { display: none !important; } /* dentro da prévia não precisa do botão */
+
+/* prévia: fundo escurecido + "celular" no meio. z-index 49 = abaixo do cabeçalho (50), que continua clicável */
+.previa-celular {
+  position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; padding: 80px 20px 20px;
+  background: color-mix(in srgb, var(--papel) 70%, transparent); backdrop-filter: blur(6px);
+}
+.previa-celular[hidden] { display: none; }
+.previa-celular__aparelho { /* moldura do celular */
+  width: 390px; height: min(844px, 100%); max-width: 100%;
+  border: 12px solid #111; border-radius: 44px; overflow: hidden; background: #111;
+  box-shadow: 0 0 0 1px var(--linha), 0 30px 80px rgba(0, 0, 0, .35);
+}
+.previa-celular iframe { width: 100%; height: 100%; border: 0; display: block; border-radius: 32px; background: var(--papel); }
+
+.menu { /* celular: menu escondido, abre embaixo do cabeçalho */
+  display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column;
+  background: var(--papel); border-bottom: 1px solid var(--linha); padding: 12px 20px;
+}
+.menu.aberto { display: flex; }
+.menu a { padding: 10px 0; font-size: .9rem; position: relative; }
+.menu a::after { /* risquinho vermelho que cresce no hover */
+  content: ""; position: absolute; left: 0; bottom: 6px; height: 1px; width: 0; background: var(--shu); transition: .3s;
+}
+.menu a:hover::after { width: 100%; }
+
+/* ---------- HERO ---------- */
+.hero { min-height: 100vh; padding: 130px 0 80px; position: relative; overflow: hidden; display: flex; align-items: center; }
+.hero .container { z-index: 2; }
+.hero__grade { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+.hero h1 { font-family: var(--titulo); font-weight: 700; font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.08; }
+.hero h1 em { font-style: normal; color: var(--shu); }
+.hero p { color: var(--suave); max-width: 600px; }
+.checks { display: grid; gap: 6px; margin: 20px 0; font-size: .9rem; }
+.checks li::before { content: "◆ "; color: var(--shu); font-size: .6rem; vertical-align: middle; margin-right: 4px; }
+/* botões dos serviços + mini cards de contato (WhatsApp e Instagram): mesmo tamanho */
+.hero__botoes, .hero__contatos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; max-width: 600px; }
+.hero__contatos { margin-top: 8px; }
+.hero__botoes .btn, .hero__contatos .btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; font-size: .8rem; }
+/* cartão de perfil: o cartão inteiro é um link que leva ao "Sobre" */
+.perfil {
+  display: flex; align-items: center; gap: 16px; margin: 22px 0; padding: 14px 18px; max-width: 520px;
+  border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel);
+}
+.perfil__foto { /* foto com anel vermelho em volta */
+  width: 60px; height: 60px; border-radius: 50%; flex: none;
+  background: url("../img/chef-portrait.jpeg") center / cover, var(--tinta);
+  box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--shu); transition: box-shadow .25s;
+}
+.perfil:hover { border-color: var(--tinta); }
+.perfil:hover .perfil__foto { box-shadow: 0 0 0 3px var(--papel), 0 0 0 7px var(--shu); } /* anel engrossa */
+.perfil__nome { display: block; font-family: var(--titulo); font-weight: 700; font-size: 1.15rem; }
+.perfil__nome span { display: inline-block; color: var(--shu); transition: translate .25s; }
+.perfil:hover .perfil__nome span { translate: 4px 0; } /* setinha anda para o lado */
+.perfil__titulo { display: block; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); margin-top: 2px; }
+
+/* botõezinhos redondos das redes (ícone + texto) */
+.redes { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.rede {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  border: 1px solid var(--linha); border-radius: 99px;
+  font-family: var(--texto); font-style: normal; font-size: .78rem; letter-spacing: .02em; color: var(--tinta);
+  transition: border-color .25s, color .25s;
+}
+.rede:hover { border-color: var(--shu); color: var(--shu); }
+.rede svg { flex: none; }
+
+/* sol vermelho (bandeira do Japão) */
+.sol {
+  position: absolute; right: 8%; top: 16%; width: min(320px, 60vw); aspect-ratio: 1;
+  border-radius: 50%; background: var(--shu); opacity: .9;
+  animation: surgir 1.6s ease both;
+}
+/* ---------- DRAGÃO ---------- */
+.dragao {
+  position: absolute; right: -60px; top: 70px; z-index: 1;
+  width: min(620px, 100vw); color: var(--tinta); opacity: .18; /* celular: bem clarinho atrás do texto */
+  overflow: visible; /* bigodes podem sair um pouco da caixa */
+  transition: translate .4s ease-out;           /* suaviza o movimento com o mouse */
+  animation: flutuar 9s ease-in-out infinite;  /* sobe e desce devagar */
+}
+/* corpo "se desenha" sozinho: dasharray/dashoffset escondem e mostram o traço */
+.dragao__corpo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: desenhar 3s ease .3s forwards; }
+.dragao__escamas { stroke: var(--papel); } /* cor do fundo "corta" o corpo = parece escamas */
+.dragao__perola { fill: var(--papel); stroke: var(--tinta); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulsar 3s ease-in-out infinite; }
+.dragao__espinhos, .dragao__escamas, .dragao__cabeca, .dragao__detalhe {
+  opacity: 0; animation: aparecer .8s ease 2.4s forwards; /* aparecem depois do corpo */
+}
+
+/* --- animações da cabeça ---
+   transform-box: view-box = o transform-origin usa as coordenadas do desenho (viewBox 600x600) */
+.dragao__maxilar { /* boca abre e fecha, girando no "canto da boca" */
+  transform-box: view-box; transform-origin: 470px 100px;
+  animation: morder 4s ease-in-out 3s infinite;
+}
+.dragao__olho { /* pisca: achata o olho por um instante */
+  transform-box: fill-box; transform-origin: center;
+  animation: piscar 5s ease-in-out infinite;
+}
+.dragao__bigode { /* bigodes balançam a partir do focinho */
+  transform-box: view-box; transform-origin: 556px 82px;
+  animation: bigode 3s ease-in-out infinite alternate;
+}
+.dragao__bigode--2 { animation-delay: -1.5s; } /* o segundo balança "atrasado" */
+.dragao__crina { /* crina tremula como fogo */
+  transform-box: view-box; transform-origin: 466px 96px;
+  animation: crina 2.2s ease-in-out infinite alternate;
+}
+.dragao__chifres { stroke: currentColor; }
+
+/* kanji 龍 embaixo do dragão */
+.hero__kanji {
+  position: absolute; right: 6%; bottom: 7%; z-index: 1; text-align: center;
+  font-family: var(--pincel); font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1;
+}
+.hero__kanji small { display: block; margin-top: 10px; font-family: var(--texto); font-size: .65rem; letter-spacing: .35em; color: var(--suave); }
+
+/* ---------- FOTOS (bloco escuro por trás, caso a foto demore) ---------- */
+.foto { position: relative; aspect-ratio: 4/5; overflow: hidden; background: var(--tinta); border-radius: var(--raio-p); }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .5s ease; }
+
+/* ---------- ABAS DOS SERVIÇOS ---------- */
+/* os 4 cards com foto funcionam como abas (2 por linha no celular, 4 no PC) */
+.abas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+.aba {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px 8px 14px;
+  border: 1px solid var(--linha); border-radius: var(--raio); background-color: var(--papel);
+  transition: border-color .25s, box-shadow .25s;
+}
+.aba:hover { border-color: var(--tinta); }
+.aba:hover .foto img { scale: 1.06; } /* zoom na foto, dentro do card (o card não se mexe) */
+.aba .foto { aspect-ratio: 16/10; margin-bottom: 8px; }
+.aba b { font-family: var(--titulo); font-size: 1rem; padding: 0 4px; }
+.aba b small { font-family: var(--pincel); font-size: .85rem; color: var(--shu); margin-left: 4px; }
+.aba span { font-size: .75rem; color: var(--suave); line-height: 1.4; padding: 0 4px; }
+/* aba ativa: contorno vermelho + selinho ✓ no canto da foto */
+.aba.ativa { border-color: var(--shu); box-shadow: 0 0 0 1px var(--shu), 0 14px 30px -18px var(--shu); }
+.aba.ativa b { color: var(--shu); }
+.aba .foto::after { /* o selinho (só aparece na ativa) */
+  content: "✓"; position: absolute; top: 8px; right: 8px; z-index: 1;
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--shu); color: #fff; font-size: .8rem; font-weight: 700;
+  opacity: 0; scale: .5; transition: opacity .25s, scale .25s;
+}
+.aba.ativa .foto::after { opacity: 1; scale: 1; }
+
+.aba-painel { scroll-margin-top: 80px; animation: aparecer .5s ease; } /* scroll-margin: não fica escondido atrás do cabeçalho */
+.aba-painel .centro { margin-bottom: 18px; }
+.painel__titulo { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2rem); text-align: center; margin-bottom: 10px; }
+
+/* jantar: no PC, cardápio de um lado e seletor do outro (fica mais baixo) */
+.jantar-grade { display: grid; gap: 18px; align-items: start; }
+.jantar-grade .duas { margin: 0; grid-template-columns: 1fr; }
+
+/* carrossel: fotos em fila, rola para o lado e "gruda" em cada foto (scroll-snap) */
+.carrossel { position: relative; margin-bottom: 36px; }
+.carrossel__trilho {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; /* esconde a barra de rolagem (Firefox) */
+}
+.carrossel__trilho::-webkit-scrollbar { display: none; } /* esconde a barra (Chrome/Edge) */
+.carrossel__trilho .foto { flex: 0 0 calc(33.33% - 7px); aspect-ratio: 1; scroll-snap-align: start; }
+.carrossel__seta {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 44px; height: 44px;
+  background: var(--tinta); color: var(--papel); font-size: 1.1rem; transition: background .25s;
+  border-radius: 50%;
+}
+.carrossel__seta:hover { background: var(--shu); color: #fff; }
+.carrossel__seta[data-dir="-1"] { left: -14px; }
+.carrossel__seta[data-dir="1"] { right: -14px; }
+.duas { display: grid; gap: 18px; margin: 28px 0 40px; align-items: start; } /* start: cada quadro só com a altura que precisa */
+.quadro { border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px 22px; background-color: var(--papel); transition: border-color .25s; }
+.quadro:hover { border-color: var(--tinta); }
+.quadro h3 {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; line-height: 1.2; margin-bottom: 10px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--linha);
+}
+.quadro h3 span { font-family: var(--pincel); color: var(--shu); font-size: 1rem; letter-spacing: 0; }
+.quadro ul { columns: 2; column-gap: 20px; }      /* lista dividida em 2 colunas = card mais baixo */
+.quadro li { padding: 4px 0; break-inside: avoid; display: flex; gap: 2px; } /* flex: texto longo quebra alinhado */
+.quadro li::before { content: "・"; color: var(--shu); }
+.quadro li.extra { font-style: italic; color: var(--suave); } /* "e outras criações" */
+.quadro li.extra::before { content: "+ "; }
+
+/* ---------- JANTAR: SELETOR DE PESSOAS ---------- */
+.seletor { border: 1px solid var(--tinta); border-radius: var(--raio); padding: 28px; background-color: var(--papel); }
+.seletor__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+.seletor__topo span { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
+.seletor output { font-family: var(--titulo); font-weight: 700; font-size: 2.2rem; line-height: 1; }
+
+/* barrinha (range): vermelho até a bolinha (--progresso vem do app.js), cinza depois */
+.seletor input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; cursor: pointer;
+  background: linear-gradient(var(--shu), var(--shu)) 0 / var(--progresso, 0%) 100% no-repeat, var(--linha);
+}
+.seletor input[type="range"]::-webkit-slider-thumb { /* bolinha (Chrome/Edge) */
+  -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--tinta); border: 4px solid var(--papel); box-shadow: 0 0 0 1px var(--tinta);
+}
+.seletor input[type="range"]::-moz-range-thumb { /* bolinha (Firefox) */
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--tinta); border: 4px solid var(--papel); box-shadow: 0 0 0 1px var(--tinta);
+}
+.seletor__marcas { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); margin-top: 10px; }
+
+.seletor__rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  border-top: 1px solid var(--linha); padding-top: 20px; margin-top: 22px;
+}
+.seletor__rodape small { display: block; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
+.seletor__rodape strong { font-family: var(--titulo); font-weight: 700; font-size: 2rem; }
+
+/* ---------- FESTAS: CARDÁPIO COM PONTINHOS ---------- */
+.subtitulo { text-align: center; font-family: var(--titulo); font-weight: 600; font-size: 1.2rem; letter-spacing: .08em; margin-bottom: 18px; }
+.menu-precos { list-style: none; display: grid; gap: 0 56px; max-width: 980px; margin: 0 auto; }
+.menu-precos a {
+  display: flex; align-items: baseline; gap: 12px; padding: 16px 4px;
+  border-bottom: 1px solid var(--linha); transition: padding .25s, color .25s;
+}
+.menu-precos a:hover { padding-left: 16px; color: var(--shu); } /* desliza e fica vermelho */
+.mp__qtd { font-family: var(--titulo); font-weight: 700; font-size: 1.6rem; white-space: nowrap; }
+.mp__qtd small { font-family: var(--texto); font-weight: 400; font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; margin-left: 6px; color: var(--suave); }
+.mp__pontos { flex: 1; border-bottom: 2px dotted var(--linha); min-width: 12px; } /* os pontinhos esticam */
+.mp__info { font-size: .8rem; color: var(--suave); white-space: nowrap; }
+.menu-precos strong { font-family: var(--titulo); font-size: 1.15rem; min-width: 84px; text-align: right; white-space: nowrap; }
+
+/* ---------- CASAMENTOS: PLACAS "EMA" ---------- */
+.emas { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 22px; padding-top: 12px; }
+.ema {
+  position: relative; isolation: isolate; /* isolation: o fundo (::after) fica atrás do texto */
+  width: 130px; padding: 50px 10px 22px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--tinta); /* essa cor vira a "borda" da placa */
+  clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); /* formato de casinha */
+  rotate: -2deg; transition: rotate .3s, transform .15s, color .25s;
+}
+.ema:nth-child(even) { rotate: 2deg; } /* uma pra cada lado, como placas penduradas */
+.ema::after { /* "miolo" da placa, 2px menor que a borda */
+  content: ""; position: absolute; inset: 2px; z-index: -1; background: var(--papel);
+  clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); transition: background .25s;
+}
+.ema::before { /* furinho com cordão vermelho */
+  content: ""; position: absolute; top: 22px; left: 50%; translate: -50% 0;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--shu);
+}
+.ema:hover { rotate: 0deg; color: var(--papel); }
+.ema:hover::after { background: var(--tinta); } /* inverte as cores */
+.ema__qtd { font-family: var(--titulo); font-weight: 700; font-size: 1.9rem; line-height: 1; }
+.ema__rotulo { font-size: .65rem; letter-spacing: .25em; text-transform: uppercase; opacity: .6; }
+.ema strong { font-family: var(--titulo); font-size: 1.05rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid currentColor; width: 100%; }
+.ema__pedir { font-size: .7rem; color: var(--shu); margin-top: 6px; }
+
+/* 2 fotos lado a lado (Omakase) — baixinhas (2/1) para o painel não ficar alto demais */
+.fotos2 { display: grid; gap: 14px; margin-bottom: 20px; }
+.fotos2 .foto { aspect-ratio: 2/1; }
+@media (min-width: 700px) { .fotos2 { grid-template-columns: 1fr 1fr; } }
+
+.mini { font-size: .72rem; color: var(--suave); margin-top: 12px; }
+p + p { margin-top: 12px; }
+
+/* ---------- SOBRE ---------- */
+.sobre { display: grid; gap: 56px; align-items: center; }
+/* ensō: anel pintado em volta da foto; a máscara "conic" apaga um pedaço = círculo aberto de pincel */
+.enso { position: relative; width: min(380px, 80vw); margin: 0 auto; padding: 22px; }
+.enso::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 10px solid var(--tinta);
+  -webkit-mask: conic-gradient(transparent 0 18deg, #000 70deg 330deg, transparent 350deg);
+          mask: conic-gradient(transparent 0 18deg, #000 70deg 330deg, transparent 350deg);
+  rotate: -30deg; transition: rotate 1.2s ease;
+}
+.enso:hover::before { rotate: 330deg; } /* o pincel "gira" no hover */
+.foto--redonda { aspect-ratio: 1; border-radius: 50%; }
+/* texto em formato de carta */
+.carta { position: relative; border-left: 3px solid var(--shu); padding: 4px 0 4px 24px; margin-top: 44px; color: var(--suave); }
+.carta::before { /* aspas gigantes clarinhas */
+  content: "“"; position: absolute; right: 0; top: -36px;
+  font-family: var(--titulo); font-size: 6rem; line-height: 1; color: var(--linha);
+}
+.assinatura { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--titulo); font-style: italic; font-size: 1.3rem; color: var(--tinta); }
+.assinatura small { flex-basis: 100%; font-family: var(--texto); font-style: normal; font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--suave); } /* linha de baixo */
+/* números numa faixa só, separados por linhas verticais */
+.numeros {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 32px; text-align: center;
+  border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta);
+  font-size: .66rem; letter-spacing: .15em; text-transform: uppercase; color: var(--suave);
+}
+.numeros div { padding: 18px 8px; }
+.numeros div + div { border-left: 1px solid var(--linha); } /* linha entre um e outro */
+.numeros strong { display: block; font-family: var(--titulo); font-weight: 700; font-size: 2rem; line-height: 1.5; letter-spacing: 0; color: var(--tinta); }
+.numeros strong.palavra { font-size: 1.35rem; line-height: 3rem; } /* "Diversas" é palavra: letra menor, mesma altura */
+
+/* Instagram no "Sobre": cartão em pílula com ícone numa bolinha vermelha */
+.insta-card {
+  display: flex; align-items: center; gap: 12px; width: fit-content; margin-top: 6px; padding: 6px 18px 6px 6px;
+  border: 1px solid var(--linha); border-radius: 99px;
+  font-family: var(--texto); font-style: normal; font-size: .95rem; font-weight: 500; color: var(--tinta);
+  transition: border-color .25s;
+}
+.insta-card svg { width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--shu); color: #fff; }
+.insta-card::after { /* texto "Seguir" separado por uma linha */
+  content: "Seguir →"; padding-left: 12px; border-left: 1px solid var(--linha);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--suave); transition: color .25s;
+}
+.insta-card:hover { border-color: var(--shu); }
+.insta-card:hover::after { color: var(--shu); }
+
+/* ---------- E-BOOK ---------- */
+.ebook { display: grid; gap: 56px; align-items: center; }
+/* livro feito com CSS: perspective dá profundidade, rotateY vira o livro de lado */
+.livro { perspective: 1200px; width: min(300px, 70vw); margin: 0 auto; }
+.livro__capa {
+  position: relative; aspect-ratio: 3/4; padding: 28px 24px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--tinta); color: var(--papel);
+  border-left: 14px solid var(--shu);          /* lombada vermelha */
+  transform: rotateY(-22deg); transition: transform .6s;
+  box-shadow: 18px 20px 0 -4px var(--linha);   /* "páginas" atrás da capa */
+}
+.livro:hover .livro__capa { transform: rotateY(0deg) scale(1.03); } /* endireita no hover */
+.livro__kanji { font-family: var(--pincel); font-size: 4.5rem; line-height: 1; writing-mode: vertical-rl; }
+.livro__titulo { font-family: var(--titulo); font-weight: 700; font-size: 1.6rem; line-height: 1.1; }
+.livro__titulo small { display: block; font-family: var(--texto); font-weight: 400; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; } /* nome da série acima do título */
+
+/* capítulos: 4 caixinhas numeradas */
+.capitulos { list-style: none; display: grid; gap: 10px; margin: 24px 0 28px; }
+.capitulos li {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  border: 1px solid var(--linha); border-radius: var(--raio-p); font-size: .9rem; transition: .25s;
+}
+.capitulos li:hover { border-color: var(--shu); }
+.capitulos span { font-family: var(--titulo); font-weight: 700; color: var(--shu); font-size: 1.1rem; min-width: 1.6rem; }
+
+/* ---------- FAQ ---------- */
+/* cartões arredondados em grade; aberto = contorno vermelho + sombra suave */
+.faq-grade { display: grid; gap: 16px; align-items: start; }
+.faq { border: 1px solid var(--linha); border-radius: var(--raio); background-color: var(--papel); transition: border-color .25s, box-shadow .25s; }
+.faq:hover { border-color: var(--tinta); }
+.faq[open] { border-color: var(--shu); box-shadow: 0 0 0 1px var(--shu), 0 18px 36px -22px var(--shu); }
+.faq summary {
+  cursor: pointer; list-style: none; /* tira a setinha padrão */
+  display: flex; align-items: center; gap: 14px; padding: 18px; font-weight: 500;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq__selo { /* bolinha com P (pergunta) ou R (resposta) */
+  flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem;
+  border: 1px solid var(--tinta); border-radius: 50%; font-family: var(--titulo); font-weight: 700; font-size: 1rem; transition: .25s;
+}
+.faq summary::after { /* "+" no canto que gira e vira "×" quando abre */
+  content: "+"; font-size: 1.3rem; line-height: 1; color: var(--suave); transition: rotate .3s, color .3s;
+}
+.faq[open] summary::after { rotate: 45deg; color: var(--shu); }
+.faq[open] summary .faq__selo { background: var(--shu); border-color: var(--shu); color: #fff; } /* P fica vermelho */
+.faq__selo--resposta { background: var(--tinta); color: var(--papel); }
+.faq__pergunta { flex: 1; }
+.faq__num { font-family: var(--titulo); font-size: .8rem; color: var(--suave); }
+.faq p { display: flex; align-items: flex-start; gap: 14px; padding: 0 18px 18px; color: var(--suave); animation: aparecer .4s ease; }
+.faq-mais { margin-top: 32px; }
+.faq-mais a { color: var(--tinta); border-bottom: 1px solid var(--shu); }
+
+/* ---------- RODAPÉ ---------- */
+.rodape { background: var(--papel); color: var(--tinta); text-align: center; padding: 26px 20px 20px; font-size: .85rem; }
+.rodape__kanji { font-family: var(--pincel); font-size: 3rem; color: var(--shu); margin-bottom: 4px; }
+.rodape small { letter-spacing: .3em; color: var(--suave); }
+.rodape a:hover { color: var(--shu); }
+.rodape__redes { justify-content: center; margin-top: 14px; } /* botõezinhos centralizados */
+.rodape p { font-size: .7rem; color: var(--suave); margin-top: 14px; }
+.zap {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60; width: 56px; height: 56px;
+  display: grid; place-items: center; font-size: 1.5rem;
+  background: var(--tinta); border: 2px solid var(--papel); border-radius: 50%;
+  box-shadow: 0 10px 25px rgba(0,0,0,.3); transition: .25s;
+}
+.zap:hover { transform: scale(1.1) rotate(-8deg); background: var(--shu); }
+
+/* ---------- OMAKASE: 4 PASSOS + PREÇO ---------- */
+/* counter = o CSS conta sozinho os <li> (1, 2, 3, 4) */
+.passos { list-style: none; counter-reset: passo; display: grid; gap: 12px; margin: 8px 0 14px; }
+.passos li {
+  counter-increment: passo; position: relative; padding: 14px 18px;
+  border: 1px solid var(--linha); border-radius: var(--raio); background-color: var(--papel); transition: border-color .25s;
+}
+.passos li:hover { border-color: var(--tinta); }
+.passos li::before { /* número numa bolinha vermelha */
+  content: counter(passo, decimal-leading-zero); display: grid; place-items: center;
+  width: 1.9rem; height: 1.9rem; margin-bottom: 8px; border-radius: 50%;
+  background: var(--shu); color: #fff; font-family: var(--titulo); font-weight: 700; font-size: .85rem;
+}
+.passos b { display: block; font-family: var(--titulo); font-size: 1.05rem; margin-bottom: 4px; }
+.passos span { font-size: .85rem; color: var(--suave); line-height: 1.5; }
+.omakase__rodape {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 14px 26px; border: 1px solid var(--tinta); border-radius: var(--raio); background-color: var(--papel);
+}
+.omakase__rodape small { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
+.omakase__rodape strong { display: block; font-family: var(--titulo); font-weight: 700; font-size: 2rem; line-height: 1.2; }
+
+/* ---------- BRILHO QUE SEGUE O MOUSE ---------- */
+/* o efeitos.js (parte 13) coloca a posição do mouse em --mx/--my;
+   aqui desenhamos uma luz vermelha bem suave no FUNDO do card, nesse ponto */
+.brilho:hover {
+  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--shu) 10%, transparent), transparent 70%);
+}
+
+/* ---------- APARECER AO ROLAR ---------- */
+/* começa invisível, borrado e mais baixo; o efeitos.js coloca .visivel */
+.revelar { opacity: 0; transform: translateY(30px); filter: blur(6px); transition: opacity .9s, transform .9s, filter .9s; }
+.revelar.visivel { opacity: 1; transform: none; filter: none; }
+.ema.visivel { transition: opacity .9s, filter .9s, transform .15s, rotate .3s, color .25s; } /* inclinação rápida */
+
+/* ---------- ANIMAÇÕES (keyframes = passo a passo da animação) ---------- */
+@keyframes desenhar { to { stroke-dashoffset: 0; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flutuar  { 50% { transform: translateY(-14px) rotate(-1deg); } }
+@keyframes pulsar   { 50% { transform: scale(1.15); } }
+@keyframes surgir   { from { transform: scale(.6); opacity: 0; } }
+@keyframes morder   { 0%, 55%, 100% { rotate: 0deg; } 65%, 85% { rotate: 16deg; } } /* abre e segura um pouco */
+@keyframes piscar   { 0%, 45%, 51%, 100% { scale: 1 1; } 48% { scale: 1 .1; } }
+@keyframes bigode   { from { rotate: -7deg; } to { rotate: 9deg; } }
+@keyframes crina    { from { rotate: -5deg; } to { rotate: 6deg; } }
+
+/* quem pediu "menos movimento" no sistema: desliga as animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .revelar, .dragao__espinhos, .dragao__escamas, .dragao__cabeca, .dragao__detalhe, .dragao__olho { opacity: 1; filter: none; transform: none; }
+  .dragao__corpo { stroke-dashoffset: 0; }
+}
+
+/* ---------- RESPONSIVO: computador ---------- */
+@media (min-width: 900px) {
+  .menu { display: flex; position: static; flex-direction: row; gap: 26px; background: none; border: 0; padding: 0; }
+  .menu-btn { display: none; }
+  .mobile-btn { display: grid; }
+
+  /* --- 1ª tela inteira (até o 龍) cabe na janela ---
+     vh = % da altura da janela: em tela baixa tudo encolhe junto, em tela alta cresce */
+  .hero { min-height: 100svh; padding: 84px 0 3vh; align-items: flex-start; /* 84px = logo abaixo do cabeçalho */
+          --dw: min(800px, 46vw, calc(100svh - 200px)); }                  /* --dw = largura do dragão */
+  .hero__grade { grid-template-columns: 1.15fr .85fr; gap: 64px; }
+  .hero .etiqueta { margin-bottom: 1.4vh; }
+  .hero h1 { font-size: clamp(2rem, min(3.6vw, 6.6vh), 3.5rem); }
+  .hero p { font-size: .95rem; }
+  .perfil { margin: 2vh 0; padding: 1.4vh 18px; }
+  .checks { grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 1.8vh 0; } /* 2 colunas = metade da altura */
+  .hero__botoes { grid-template-columns: repeat(4, 1fr); margin-top: 2.2vh; }
+  /* dragão, sol e kanji acompanham a altura da tela; o sol é calculado a partir do dragão */
+  .dragao { opacity: 1; right: 3%; top: 76px; width: var(--dw); }
+  .sol { top: calc(76px + var(--dw) * .12); right: calc(3% + var(--dw) * .11); width: calc(var(--dw) * .52); }
+  .hero__kanji { bottom: 4vh; right: calc(6% + 60px); font-size: clamp(3rem, 9vh, 5.5rem); } /* +60px = não encosta no botão do WhatsApp */
+
+  /* --- 5 "páginas": cada seção ocupa 1 tela, com o conteúdo no meio ---
+     scroll-snap proximity = a rolagem "gruda" no começo da seção quando está perto (não pula conteúdo)
+     Páginas: 1 início | 2 serviços | 3 e-book | 4 sobre | 5 dúvidas + rodapé */
+  html { scroll-snap-type: y proximity; }
+  .hero, .secao { scroll-snap-align: start; }
+  .secao { min-height: 100svh; padding: 72px 0 32px; display: flex; flex-direction: column; justify-content: center; }
+  .secao--ultima { min-height: calc(100svh - 260px); } /* dúvidas + rodapé (260px) = 1 tela */
+  .rodape { scroll-snap-align: end; min-height: 260px; }
+
+  /* grades: mais colunas no computador */
+  .abas, .passos { grid-template-columns: repeat(4, 1fr); }
+  .aba .foto { aspect-ratio: 5/2; } /* fotos das abas mais baixinhas */
+  .jantar-grade { grid-template-columns: 1fr 1.1fr; } /* cardápio | seletor */
+  .duas, .capitulos, .menu-precos, .faq-grade { grid-template-columns: 1fr 1fr; }
+  .ebook { grid-template-columns: 1fr 1.3fr; } /* livro à esquerda, texto à direita */
+  .sobre { grid-template-columns: 1fr 1.2fr; }
+}
