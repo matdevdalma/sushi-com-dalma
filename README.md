@@ -21,9 +21,6 @@ Dê dois cliques no `index.html` (abre no navegador).
 O botão 陽/陰 no topo troca o tema (fica salvo no navegador).
 As cores ficam em `css/style.css`, no começo: `--papel` (fundo) e `--tinta` (texto).
 
-## Modo celular
-No computador, o botão 📱 ao lado do tema mostra o site dentro de um "celular" (390px de largura),
-usando o próprio CSS de celular do site. Fecha clicando no botão de novo, fora do celular ou com Esc.
 ## Fotos que o site espera em `img/`
-chef-portrait.jpeg, chef-portrait-2.jpeg, chef-1.png, jantar-1.jpeg,
+chef-portrait.jpeg, chef-portrait-2.jpeg, chef-1.png,
 rodizio-temaki.jpg, evento-1.jpeg … evento-6.jpeg

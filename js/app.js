@@ -25,55 +25,39 @@ function preencher(id, html) {
   document.getElementById(id).innerHTML = html;
 }
 
-// ---------- CARDÁPIO ----------
-
-// Transforma uma lista de textos em vários <li>
-// e coloca "e outras criações" no final (com estilo diferente: classe "extra")
-function montarLista(id, itens) {
-  const html = itens.map((item) => `<li>${item}</li>`).join(""); // map = faz algo com cada item
-  preencher(id, html + `<li class="extra">e outras criações</li>`);
-}
-
 // ---------- PREÇOS ----------
 
-// JANTAR: seletor com barrinha (range). Cada posição da barrinha = um pacote.
-function montarSeletorJantar() {
-  const range = document.getElementById("jantar-range");
-  range.max = JANTAR.length - 1; // 6 pacotes = posições 0 a 5
+// JANTAR E FESTAS: régua de peças (100 a 1000). Preço = peças × preço de uma peça.
+function montarReguaPecas() {
+  const range = document.getElementById("pecas-range");
+  range.min = PECAS.min;
+  range.max = PECAS.max;
+  range.step = PECAS.passo;
+  range.value = PECAS.inicial;
 
-  // marcas embaixo da barrinha (6 · 8 · 10 ...)
-  preencher("jantar-marcas", JANTAR.map((p) => `<span>${p.pessoas}</span>`).join(""));
+  // marcas embaixo da régua: 7 marcas com a mesma distância (100 · 250 · 400 ... 1000)
+  const marcas = [];
+  for (let i = 0; i <= 6; i++) marcas.push(PECAS.min + ((PECAS.max - PECAS.min) / 6) * i);
+  preencher("pecas-marcas", marcas.map((m) => `<span>${brl(m)}</span>`).join(""));
 
-  // roda sempre que a barrinha mexe
+  // roda sempre que a régua mexe
   function atualizar() {
-    const pacote = JANTAR[range.value]; // pega o pacote da posição atual
-    document.getElementById("jantar-num").textContent = pacote.pessoas;
-    document.getElementById("jantar-preco").textContent = "R$ " + reais(pacote.preco);
+    const pecas = Number(range.value); // o valor do range vem como texto: Number transforma em número
+    document.getElementById("pecas-num").textContent = brl(pecas);
+    document.getElementById("pecas-preco").textContent = "R$ " + reais(pecas * PRECO_PECA);
+    document.getElementById("pecas-pessoas").textContent =
+      "Serve cerca de " + Math.round(pecas / PECAS_POR_PESSOA) + " pessoas";
 
-    const btn = document.getElementById("jantar-btn");
-    btn.textContent = `Reservar para ${pacote.pessoas} →`;
-    btn.href = wa("Oi, Dalma! Quero o Jantar em Casa para " + pacote.pessoas + " pessoas.");
+    const btn = document.getElementById("pecas-btn");
+    btn.textContent = `Pedir ${brl(pecas)} peças →`;
+    btn.href = wa("Oi, Dalma! Quero orçar um jantar/festa com " + pecas + " peças.");
 
-    // pinta a parte já percorrida da barrinha (o CSS usa essa variável)
-    range.style.setProperty("--progresso", (range.value / range.max) * 100 + "%");
+    // pinta a parte já percorrida da régua (o CSS usa essa variável)
+    range.style.setProperty("--progresso", ((pecas - PECAS.min) / (PECAS.max - PECAS.min)) * 100 + "%");
   }
 
   range.addEventListener("input", atualizar); // "input" = enquanto arrasta
   atualizar(); // primeira vez, ao abrir a página
-}
-
-// FESTAS: linhas de cardápio -> quantidade ...... pessoas ...... preço
-function montarPrecosEventos() {
-  const html = EVENTOS.map((p) => `
-    <li class="revelar">
-      <a target="_blank" data-msg="Oi, Dalma! Quero orçar uma festa com ${p.pecas} peças (até ${p.ate} pessoas)">
-        <span class="mp__qtd">${p.pecas}<small>peças</small></span>
-        <span class="mp__pontos"></span>  <!-- os pontinhos ....... -->
-        <span class="mp__info">até ${p.ate} pessoas</span>
-        <strong>R$ ${reais(p.preco)}</strong>
-      </a>
-    </li>`).join("");
-  preencher("precos-eventos", html);
 }
 
 // CASAMENTOS: placas "ema" (furinho + cordão vermelho feitos no CSS)
@@ -118,7 +102,7 @@ function montarFaq() {
 // ---------- LINKS ----------
 
 // Todo <a> com data-msg="..." vira link do WhatsApp com essa mensagem.
-// Vale também para os cards de Festas e Casamentos criados pelo JS
+// Vale também para os cards de Casamentos criados pelo JS
 // (por isso esta função roda DEPOIS deles, lá no final do arquivo).
 function montarLinksWhatsapp() {
   document.querySelectorAll("a[data-msg]").forEach((link) => {
@@ -153,13 +137,9 @@ function montarOutrosLinks() {
 
 // ---------- COMEÇA AQUI ----------
 // Chama todas as funções acima (o "defer" no HTML garante que a página já carregou)
-montarLista("lista-entradas", ENTRADAS);
-montarLista("lista-sushis", SUSHIS);
-montarSeletorJantar();
-montarPrecosEventos();
+montarReguaPecas();
 montarPrecosCasamentos();
-montarCarrossel("fotos-eventos", "evento", 6);        // Festas: 6 fotos
-montarCarrossel("fotos-casamentos", "casamento", 4);  // Casamentos: 4 fotos
+montarCarrossel("fotos-eventos", "evento", 6);        // Jantar e Festas: 6 fotos
 montarFaq();
 montarLinksWhatsapp();
 montarOutrosLinks();

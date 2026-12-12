@@ -13,41 +13,19 @@ const OMAKASE_PRECO = 0;
 
 // ---------- PREÇOS ----------
 // (todos em 0 por enquanto — coloque o valor real no lugar do 0, sem ponto: 1290 = R$ 1.290,00)
-// Almoço/Jantar: cada item = quantas pessoas + preço em reais
-const JANTAR = [
-  { pessoas: 6, preco: 0 },
-  { pessoas: 8, preco: 0 },
-  { pessoas: 10, preco: 0 },
-  { pessoas: 12, preco: 0 },
-  { pessoas: 15, preco: 0 },
-  { pessoas: 20, preco: 0 },
-];
+// Jantar e Festas: régua de peças
+const PECAS = { min: 100, max: 1000, passo: 50, inicial: 300 };
+const PRECO_PECA = 0;        // preço de UMA peça em reais (ex: 4.5 = R$ 4,50)
+const PECAS_POR_PESSOA = 22; // média para calcular "serve cerca de X pessoas"
 
-// Eventos: quantidade de peças + "até X pessoas" + preço
-const EVENTOS = [
-  { pecas: 300, ate: 12, preco: 0 },
-  { pecas: 400, ate: 18, preco: 0 },
-  { pecas: 500, ate: 22, preco: 0 },
-  { pecas: 600, ate: 26, preco: 0 },
-  { pecas: 700, ate: 30, preco: 0 },
-  { pecas: 800, ate: 35, preco: 0 },
-  { pecas: 900, ate: 40, preco: 0 },
-];
-
-// Casamentos: quantidade de peças + preço
+// Casamentos: quantidade de peças + preço (só de 1000 peças em diante)
 const CASAMENTOS = [
-  { pecas: 600, preco: 0 },
-  { pecas: 800, preco: 0 },
   { pecas: 1000, preco: 0 },
   { pecas: 1500, preco: 0 },
   { pecas: 2000, preco: 0 },
   { pecas: 2500, preco: 0 },
   { pecas: 3000, preco: 0 },
 ];
-
-// ---------- CARDÁPIO ----------
-const ENTRADAS = ["Ceviche", "Tataki", "Carpaccio", "Yakisoba"];
-const SUSHIS = ["Sashimi", "Niguiri", "Jow", "Uramaki", "Hossomaki", "Temaki"]; // só os clássicos, nessa ordem
 
 // ---------- PERGUNTAS FREQUENTES ----------
 const FAQ = [

@@ -20,38 +20,8 @@ temaBtn.addEventListener("click", () => {
   html.dataset.tema = novo;                                      // o CSS muda as cores sozinho
   localStorage.setItem("tema", novo);                            // lembra na próxima visita
   marcarTema();
-  enviarTemaPrevia();                                            // a prévia de celular troca junto
 });
 marcarTema();
-
-// ---------- 1b. MODO CELULAR (prévia dentro de um "celular") ----------
-const mobileBtn = document.getElementById("mobile-btn");
-const previa = document.getElementById("previa-celular");
-const previaIframe = document.getElementById("previa-iframe");
-
-// manda o tema atual para dentro da prévia (postMessage funciona até abrindo o arquivo direto, sem servidor)
-function enviarTemaPrevia() {
-  if (!previa.hidden) previaIframe.contentWindow.postMessage({ tema: document.documentElement.dataset.tema }, "*");
-}
-previaIframe.addEventListener("load", enviarTemaPrevia);
-
-function modoCelular(ligar) {
-  previa.hidden = !ligar;
-  mobileBtn.setAttribute("aria-pressed", ligar);
-  document.body.style.overflow = ligar ? "hidden" : ""; // trava a rolagem da página de trás
-  if (ligar && !previaIframe.src) previaIframe.src = location.href.split("#")[0]; // carrega só na 1ª vez
-}
-mobileBtn.addEventListener("click", () => modoCelular(previa.hidden));
-previa.addEventListener("click", (e) => { if (e.target === previa) modoCelular(false); }); // clicar fora fecha
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !previa.hidden) modoCelular(false); });
-
-// dentro da prévia: recebe o tema enviado pela página de fora
-window.addEventListener("message", (e) => {
-  if (e.data && (e.data.tema === "claro" || e.data.tema === "escuro")) {
-    document.documentElement.dataset.tema = e.data.tema;
-    marcarTema();
-  }
-});
 
 // ---------- 2. MENU NO CELULAR ----------
 const menu = document.getElementById("menu");
@@ -297,8 +267,8 @@ if (MOSTRAR_SAKURA) {
   });
 }
 
-// ---------- 11. ABAS DOS SERVIÇOS (Omakase | Jantar | Festas | Casamentos) ----------
-const NOMES_ABAS = ["omakase", "jantar", "eventos", "casamentos"];
+// ---------- 11. ABAS DOS SERVIÇOS (Omakase | Jantar e Festas | Casamentos) ----------
+const NOMES_ABAS = ["omakase", "eventos", "casamentos"];
 const abas = document.querySelectorAll(".aba");
 
 // Mostra só o painel escolhido e marca a aba como ativa
@@ -317,7 +287,7 @@ function abrirAba(nome) {
 abas.forEach((aba) => aba.addEventListener("click", () => abrirAba(aba.dataset.aba)));
 
 // Links do menu e do topo (href="#casamentos" etc.): abrem a aba certa e descem até ela
-// map monta a lista de seletores: 'a[href="#omakase"], a[href="#jantar"], ...'
+// map monta a lista de seletores: 'a[href="#omakase"], a[href="#eventos"], ...'
 document.querySelectorAll(NOMES_ABAS.map((n) => `a[href="#${n}"]`).join(", ")).forEach((link) => {
   link.addEventListener("click", (e) => {
     e.preventDefault();                          // não deixa o navegador pular sozinho
@@ -327,7 +297,7 @@ document.querySelectorAll(NOMES_ABAS.map((n) => `a[href="#${n}"]`).join(", ")).f
   });
 });
 
-// Se alguém abrir o site já com #festas no endereço, abre a aba certa
+// Se alguém abrir o site já com #eventos no endereço, abre a aba certa
 const nomeNoEndereco = location.hash.slice(1);
 if (NOMES_ABAS.includes(nomeNoEndereco)) abrirAba(nomeNoEndereco);
 

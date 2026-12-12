@@ -141,28 +141,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [data-tema="claro"] .tema-btn__icone:first-child,
 [data-tema="escuro"] .tema-btn__icone:last-child { opacity: 1; }        /* ícone aceso = modo atual */
 
-/* botão do modo celular (📱): só aparece no computador */
-.mobile-btn {
-  display: none; place-items: center; width: 38px; height: 38px;
-  border: 1px solid var(--linha); transition: .25s;
-}
-.mobile-btn:hover { border-color: var(--tinta); }
-.mobile-btn[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); } /* ligado = invertido */
-[data-previa] .mobile-btn { display: none !important; } /* dentro da prévia não precisa do botão */
-
-/* prévia: fundo escurecido + "celular" no meio. z-index 49 = abaixo do cabeçalho (50), que continua clicável */
-.previa-celular {
-  position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; padding: 80px 20px 20px;
-  background: color-mix(in srgb, var(--papel) 70%, transparent); backdrop-filter: blur(6px);
-}
-.previa-celular[hidden] { display: none; }
-.previa-celular__aparelho { /* moldura do celular */
-  width: 390px; height: min(844px, 100%); max-width: 100%;
-  border: 12px solid #111; border-radius: 44px; overflow: hidden; background: #111;
-  box-shadow: 0 0 0 1px var(--linha), 0 30px 80px rgba(0, 0, 0, .35);
-}
-.previa-celular iframe { width: 100%; height: 100%; border: 0; display: block; border-radius: 32px; background: var(--papel); }
-
 .menu { /* celular: menu escondido, abre embaixo do cabeçalho */
   display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column;
   background: var(--papel); border-bottom: 1px solid var(--linha); padding: 12px 20px;
@@ -185,6 +163,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .checks li::before { content: "◆ "; color: var(--shu); font-size: .6rem; vertical-align: middle; margin-right: 4px; }
 /* botões dos serviços + mini cards de contato (WhatsApp e Instagram): mesmo tamanho */
 .hero__botoes, .hero__contatos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; max-width: 600px; }
+.hero__botoes { grid-template-columns: repeat(3, 1fr); } /* 3 serviços = 3 botões do mesmo tamanho */
 .hero__contatos { margin-top: 8px; }
 .hero__botoes .btn, .hero__contatos .btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; font-size: .8rem; }
 /* cartão de perfil: o cartão inteiro é um link que leva ao "Sobre" */
@@ -270,13 +249,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .5s ease; }
 
 /* ---------- ABAS DOS SERVIÇOS ---------- */
-/* os 4 cards com foto funcionam como abas (2 por linha no celular, 4 no PC) */
-.abas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+/* os 3 cards com foto funcionam como abas (3 lado a lado, também no celular) */
+.abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
 .aba {
   display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px 8px 14px;
   border: 1px solid var(--linha); border-radius: var(--raio); background-color: var(--papel);
   transition: border-color .25s, box-shadow .25s;
+  min-width: 0; /* deixa o card encolher: 3 lado a lado cabem no celular */
 }
+@media (max-width: 599px) { .aba span { display: none; } .aba b { font-size: .9rem; } .aba b small { display: block; margin: 2px 0 0; } } /* celular: só foto + nome */
 .aba:hover { border-color: var(--tinta); }
 .aba:hover .foto img { scale: 1.06; } /* zoom na foto, dentro do card (o card não se mexe) */
 .aba .foto { aspect-ratio: 16/10; margin-bottom: 8px; }
@@ -298,9 +279,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .aba-painel .centro { margin-bottom: 18px; }
 .painel__titulo { font-family: var(--titulo); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2rem); text-align: center; margin-bottom: 10px; }
 
-/* jantar: no PC, cardápio de um lado e seletor do outro (fica mais baixo) */
-.jantar-grade { display: grid; gap: 18px; align-items: start; }
-.jantar-grade .duas { margin: 0; grid-template-columns: 1fr; }
 
 /* carrossel: fotos em fila, rola para o lado e "gruda" em cada foto (scroll-snap) */
 .carrossel { position: relative; margin-bottom: 36px; }
@@ -318,23 +296,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .carrossel__seta:hover { background: var(--shu); color: #fff; }
 .carrossel__seta[data-dir="-1"] { left: -14px; }
 .carrossel__seta[data-dir="1"] { right: -14px; }
-.duas { display: grid; gap: 18px; margin: 28px 0 40px; align-items: start; } /* start: cada quadro só com a altura que precisa */
-.quadro { border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px 22px; background-color: var(--papel); transition: border-color .25s; }
-.quadro:hover { border-color: var(--tinta); }
-.quadro h3 {
-  display: flex; justify-content: space-between; align-items: baseline;
-  font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; line-height: 1.2; margin-bottom: 10px;
-  padding-bottom: 8px; border-bottom: 1px solid var(--linha);
-}
-.quadro h3 span { font-family: var(--pincel); color: var(--shu); font-size: 1rem; letter-spacing: 0; }
-.quadro ul { columns: 2; column-gap: 20px; }      /* lista dividida em 2 colunas = card mais baixo */
-.quadro li { padding: 4px 0; break-inside: avoid; display: flex; gap: 2px; } /* flex: texto longo quebra alinhado */
-.quadro li::before { content: "・"; color: var(--shu); }
-.quadro li.extra { font-style: italic; color: var(--suave); } /* "e outras criações" */
-.quadro li.extra::before { content: "+ "; }
 
-/* ---------- JANTAR: SELETOR DE PESSOAS ---------- */
-.seletor { border: 1px solid var(--tinta); border-radius: var(--raio); padding: 28px; background-color: var(--papel); }
+/* ---------- JANTAR E FESTAS: RÉGUA DE PEÇAS ---------- */
+.seletor { border: 1px solid var(--tinta); border-radius: var(--raio); padding: 28px; background-color: var(--papel); max-width: 760px; margin: 0 auto; }
 .seletor__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
 .seletor__topo span { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
 .seletor output { font-family: var(--titulo); font-weight: 700; font-size: 2.2rem; line-height: 1; }
@@ -353,6 +317,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--tinta); border: 4px solid var(--papel); box-shadow: 0 0 0 1px var(--tinta);
 }
 .seletor__marcas { display: flex; justify-content: space-between; font-size: .75rem; color: var(--suave); margin-top: 10px; }
+.seletor__dica { margin-top: 14px; font-size: .85rem; color: var(--suave); }
 
 .seletor__rodape {
   display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
@@ -361,19 +326,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .seletor__rodape small { display: block; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
 .seletor__rodape strong { font-family: var(--titulo); font-weight: 700; font-size: 2rem; }
 
-/* ---------- FESTAS: CARDÁPIO COM PONTINHOS ---------- */
-.subtitulo { text-align: center; font-family: var(--titulo); font-weight: 600; font-size: 1.2rem; letter-spacing: .08em; margin-bottom: 18px; }
-.menu-precos { list-style: none; display: grid; gap: 0 56px; max-width: 980px; margin: 0 auto; }
-.menu-precos a {
-  display: flex; align-items: baseline; gap: 12px; padding: 16px 4px;
-  border-bottom: 1px solid var(--linha); transition: padding .25s, color .25s;
-}
-.menu-precos a:hover { padding-left: 16px; color: var(--shu); } /* desliza e fica vermelho */
-.mp__qtd { font-family: var(--titulo); font-weight: 700; font-size: 1.6rem; white-space: nowrap; }
-.mp__qtd small { font-family: var(--texto); font-weight: 400; font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; margin-left: 6px; color: var(--suave); }
-.mp__pontos { flex: 1; border-bottom: 2px dotted var(--linha); min-width: 12px; } /* os pontinhos esticam */
-.mp__info { font-size: .8rem; color: var(--suave); white-space: nowrap; }
-.menu-precos strong { font-family: var(--titulo); font-size: 1.15rem; min-width: 84px; text-align: right; white-space: nowrap; }
 
 /* ---------- CASAMENTOS: PLACAS "EMA" ---------- */
 .emas { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 22px; padding-top: 12px; }
@@ -400,6 +352,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ema__rotulo { font-size: .65rem; letter-spacing: .25em; text-transform: uppercase; opacity: .6; }
 .ema strong { font-family: var(--titulo); font-size: 1.05rem; margin-top: 12px; padding-top: 10px; border-top: 1px solid currentColor; width: 100%; }
 .ema__pedir { font-size: .7rem; color: var(--shu); margin-top: 6px; }
+/* celular: placas menores = 3 por linha (5 placas viram 3 + 2, sem uma sozinha) */
+@media (max-width: 599px) {
+  .emas { gap: 30px 10px; }
+  .ema { width: 104px; padding: 44px 6px 18px; }
+  .ema__qtd { font-size: 1.5rem; }
+  .ema strong { font-size: .95rem; }
+}
 
 /* 2 fotos lado a lado (Omakase) — baixinhas (2/1) para o painel não ficar alto demais */
 .fotos2 { display: grid; gap: 14px; margin-bottom: 20px; }
@@ -439,6 +398,7 @@ p + p { margin-top: 12px; }
 .numeros div + div { border-left: 1px solid var(--linha); } /* linha entre um e outro */
 .numeros strong { display: block; font-family: var(--titulo); font-weight: 700; font-size: 2rem; line-height: 1.5; letter-spacing: 0; color: var(--tinta); }
 .numeros strong.palavra { font-size: 1.35rem; line-height: 3rem; } /* "Diversas" é palavra: letra menor, mesma altura */
+@media (max-width: 599px) { .numeros strong.palavra { font-size: 1.05rem; white-space: nowrap; } } /* celular: "Ao vivo" numa linha só */
 
 /* Instagram no "Sobre": cartão em pílula com ícone numa bolinha vermelha */
 .insta-card {
@@ -581,7 +541,6 @@ p + p { margin-top: 12px; }
 @media (min-width: 900px) {
   .menu { display: flex; position: static; flex-direction: row; gap: 26px; background: none; border: 0; padding: 0; }
   .menu-btn { display: none; }
-  .mobile-btn { display: grid; }
 
   /* --- 1ª tela inteira (até o 龍) cabe na janela ---
      vh = % da altura da janela: em tela baixa tudo encolhe junto, em tela alta cresce */
@@ -593,7 +552,7 @@ p + p { margin-top: 12px; }
   .hero p { font-size: .95rem; }
   .perfil { margin: 2vh 0; padding: 1.4vh 18px; }
   .checks { grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 1.8vh 0; } /* 2 colunas = metade da altura */
-  .hero__botoes { grid-template-columns: repeat(4, 1fr); margin-top: 2.2vh; }
+  .hero__botoes { margin-top: 2.2vh; }
   /* dragão, sol e kanji acompanham a altura da tela; o sol é calculado a partir do dragão */
   .dragao { opacity: 1; right: 3%; top: 76px; width: var(--dw); }
   .sol { top: calc(76px + var(--dw) * .12); right: calc(3% + var(--dw) * .11); width: calc(var(--dw) * .52); }
@@ -609,10 +568,10 @@ p + p { margin-top: 12px; }
   .rodape { scroll-snap-align: end; min-height: 260px; }
 
   /* grades: mais colunas no computador */
-  .abas, .passos { grid-template-columns: repeat(4, 1fr); }
+  .passos { grid-template-columns: repeat(4, 1fr); }
   .aba .foto { aspect-ratio: 5/2; } /* fotos das abas mais baixinhas */
-  .jantar-grade { grid-template-columns: 1fr 1.1fr; } /* cardápio | seletor */
-  .duas, .capitulos, .menu-precos, .faq-grade { grid-template-columns: 1fr 1fr; }
+  .carrossel__trilho .foto { aspect-ratio: 4/3; } /* fotos do carrossel mais baixas: régua cabe junto na tela */
+  .capitulos, .faq-grade { grid-template-columns: 1fr 1fr; }
   .ebook { grid-template-columns: 1fr 1.3fr; } /* livro à esquerda, texto à direita */
   .sobre { grid-template-columns: 1fr 1.2fr; }
 }
